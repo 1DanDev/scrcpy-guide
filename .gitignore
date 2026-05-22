@@ -1,0 +1,12 @@
+# Archivos personales con datos privados
+mis-ips.txt
+*.local.txt
+*.local.md
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/

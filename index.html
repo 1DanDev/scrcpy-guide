@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía scrcpy — Conexión WiFi</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3347;
+    --text: #e8eaf6;
+    --muted: #7b82a3;
+    --blue: #4f8ef7;
+    --blue-bg: #0d1f3c;
+    --blue-border: #1a3a6e;
+    --teal: #34d399;
+    --teal-bg: #0a2a1e;
+    --teal-border: #155535;
+    --amber: #fbbf24;
+    --amber-bg: #2a1f06;
+    --amber-border: #5a3a0a;
+    --coral: #f87171;
+    --coral-bg: #2a0e0e;
+    --coral-border: #5a1a1a;
+    --purple: #a78bfa;
+    --purple-bg: #1a1040;
+    --purple-border: #3d2a7a;
+    --green: #4ade80;
+    --green-bg: #0a2215;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Sora', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .page-wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+  }
+
+  /* HEADER */
+  .header {
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.5s ease both;
+  }
+  .header-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--blue-bg); border: 1px solid var(--blue-border);
+    color: var(--blue); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 99px; margin-bottom: 1rem;
+  }
+  .header h1 {
+    font-size: clamp(22px, 4vw, 30px); font-weight: 700;
+    color: var(--text); margin-bottom: 8px; letter-spacing: -0.02em;
+  }
+  .header p {
+    color: var(--muted); font-size: 14px; font-weight: 300;
+  }
+
+  /* SECTION TITLE */
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted);
+    margin: 2.5rem 0 1rem;
+    display: flex; align-items: center; gap: 8px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* QUICK GRID */
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+    animation: fadeUp 0.5s ease 0.1s both;
+  }
+  .quick-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+  .quick-card:hover {
+    border-color: var(--blue-border);
+    transform: translateY(-2px);
+  }
+  .quick-card-label {
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.07em;
+    margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+  }
+  .quick-card-label span { font-size: 14px; }
+  .quick-cmd {
+    font-family: var(--mono); font-size: 12px; color: var(--teal);
+    word-break: break-all; margin-bottom: 6px;
+    line-height: 1.5;
+  }
+  .quick-desc {
+    font-size: 11px; color: var(--muted); line-height: 1.4;
+  }
+
+  /* IP CALLOUT */
+  .ip-callout {
+    background: var(--surface); border: 1px solid var(--border);
+    border-left: 3px solid var(--blue);
+    border-radius: 10px; padding: 14px 16px;
+    margin-top: 10px; font-size: 13px;
+    animation: fadeUp 0.5s ease 0.15s both;
+    display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px;
+  }
+  .ip-chips { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+  .ip-chip {
+    font-family: var(--mono); font-size: 12px;
+    background: var(--blue-bg); color: var(--blue);
+    border: 1px solid var(--blue-border);
+    padding: 3px 10px; border-radius: 99px;
+    white-space: nowrap;
+  }
+  .ip-note {
+    font-size: 12px; color: var(--muted); width: 100%; margin-top: 6px;
+  }
+  .ip-note code {
+    font-family: var(--mono); font-size: 11px;
+    background: var(--surface2); color: var(--teal);
+    padding: 1px 5px; border-radius: 4px;
+  }
+
+  /* PHASE CARDS */
+  .phase-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease both;
+  }
+  .phase-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+  .phase-header:hover { background: var(--surface2); }
+  .phase-badge {
+    font-size: 11px; font-weight: 700; padding: 3px 12px;
+    border-radius: 99px; letter-spacing: 0.05em; flex-shrink: 0;
+    text-transform: uppercase;
+  }
+  .phase-badge.blue { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+  .phase-badge.teal { background: var(--teal-bg); color: var(--teal); border: 1px solid var(--teal-border); }
+  .phase-badge.amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+  .phase-badge.purple { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-border); }
+  .phase-title { font-size: 15px; font-weight: 600; flex: 1; }
+  .phase-chevron {
+    color: var(--muted); font-size: 13px; transition: transform 0.2s;
+  }
+  .phase-card.open .phase-chevron { transform: rotate(180deg); }
+  .phase-body { display: none; padding: 0; }
+  .phase-card.open .phase-body { display: block; }
+  .phase-desc {
+    padding: 10px 18px 0;
+    font-size: 13px; color: var(--muted);
+  }
+
+  /* STEPS */
+  .steps { padding: 12px 0 6px; }
+  .step {
+    display: flex; gap: 14px;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .step:last-child { border-bottom: none; }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; margin-top: 2px;
+  }
+  .step-num.blue { background: var(--blue-bg); color: var(--blue); }
+  .step-num.teal { background: var(--teal-bg); color: var(--teal); }
+  .step-num.amber { background: var(--amber-bg); color: var(--amber); }
+  .step-num.purple { background: var(--purple-bg); color: var(--purple); }
+  .step-content { flex: 1; min-width: 0; }
+  .step-title {
+    font-size: 14px; font-weight: 500; margin-bottom: 6px; color: var(--text);
+  }
+
+  /* CMD BLOCK */
+  .cmd-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 6px 0;
+    display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 10px;
+    position: relative;
+  }
+  .cmd-text {
+    font-family: var(--mono); font-size: 12px;
+    color: var(--teal); line-height: 1.6; flex: 1; word-break: break-all;
+  }
+  .copy-btn {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); font-size: 11px; font-family: var(--sans);
+    font-weight: 500; padding: 4px 10px; border-radius: 6px;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    transition: all 0.15s; display: flex; align-items: center; gap: 4px;
+  }
+  .copy-btn:hover { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-border); }
+  .copy-btn.copied { background: var(--teal-bg); color: var(--teal); border-color: var(--teal-border); }
+  .step-note {
+    font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.5;
+  }
+  .step-note code {
+    font-family: var(--mono); font-size: 11px;
+    background: var(--surface2); color: var(--teal);
+    padding: 1px 5px; border-radius: 4px;
+  }
+
+  /* SUCCESS BOX */
+  .success-box {
+    margin: 0 18px 14px;
+    background: var(--green-bg); border: 1px solid var(--teal-border);
+    border-radius: 8px; padding: 10px 14px;
+    font-size: 13px; color: var(--green);
+  }
+
+  /* ERROR CARDS */
+  .error-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .error-title {
+    font-size: 14px; font-weight: 600; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .error-badge {
+    font-family: var(--mono); font-size: 11px;
+    background: var(--coral-bg); color: var(--coral);
+    border: 1px solid var(--coral-border);
+    padding: 2px 8px; border-radius: 6px;
+  }
+  .error-desc {
+    font-size: 13px; color: var(--muted); margin-bottom: 8px; line-height: 1.5;
+  }
+  .warning-box {
+    background: var(--amber-bg); border: 1px solid var(--amber-border);
+    border-radius: 8px; padding: 10px 14px;
+    font-size: 13px; color: var(--amber);
+    margin-top: 8px;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .delay-1 { animation-delay: 0.05s; }
+  .delay-2 { animation-delay: 0.10s; }
+  .delay-3 { animation-delay: 0.15s; }
+  .delay-4 { animation-delay: 0.20s; }
+  .delay-5 { animation-delay: 0.25s; }
+
+  /* DIVIDER */
+  hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-badge">⚙️ scrcpy · WiFi</div>
+    <h1>🔌 Guía de conexión scrcpy por WiFi</h1>
+    <p>Controla tus dispositivos Android desde la PC sin ejecutar el .bat — todo manual y entendible.</p>
+  </div>
+
+  <!-- ACCESO RÁPIDO -->
+  <div class="section-label">⚡ Acceso rápido — comandos esenciales</div>
+
+  <div class="quick-grid">
+    <div class="quick-card">
+      <div class="quick-card-label"><span>📱</span> Ver dispositivos</div>
+      <div class="quick-cmd">adb devices</div>
+      <div class="quick-desc">Lista todos los dispositivos USB y WiFi activos</div>
+    </div>
+    <div class="quick-card">
+      <div class="quick-card-label"><span>📶</span> Ver IP del teléfono</div>
+      <div class="quick-cmd">adb shell ip addr show wlan0</div>
+      <div class="quick-desc">Muestra la IP del dispositivo en la red WiFi</div>
+    </div>
+    <div class="quick-card">
+      <div class="quick-card-label"><span>🔌</span> Activar TCP/IP</div>
+      <div class="quick-cmd">adb tcpip 5555</div>
+      <div class="quick-desc">Reinicia ADB en modo red (hacer con USB conectado)</div>
+    </div>
+    <div class="quick-card">
+      <div class="quick-card-label"><span>🔗</span> Conectar por WiFi</div>
+      <div class="quick-cmd">adb connect 192.168.0.XXX:5555</div>
+      <div class="quick-desc">Conecta al dispositivo usando su IP</div>
+    </div>
+    <div class="quick-card">
+      <div class="quick-card-label"><span>🖥️</span> scrcpy — Dispositivo 1</div>
+      <div class="quick-cmd">scrcpy -s 192.168.X.XXX:5555</div>
+      <div class="quick-desc">Lanza la pantalla del primer dispositivo</div>
+    </div>
+    <div class="quick-card">
+      <div class="quick-card-label"><span>🖥️</span> scrcpy — Dispositivo 2</div>
+      <div class="quick-cmd">scrcpy -s 192.168.X.YYY:5555</div>
+      <div class="quick-desc">Lanza la pantalla del segundo dispositivo</div>
+    </div>
+  </div>
+
+  <div class="ip-callout">
+    <div class="ip-chips">
+      <span class="ip-chip">192.168.X.XXX — Dispositivo 1</span>
+      <span class="ip-chip">192.168.X.YYY — Dispositivo 2</span>
+    </div>
+    <div class="ip-note">⚠️ Reemplaza las IPs de ejemplo por las de tus dispositivos. Para conocerlas usa <code>adb shell ip addr show wlan0</code> con el teléfono conectado por USB. La IP puede cambiar si el router reinicia.</div>
+  </div>
+
+  <hr>
+
+  <!-- FLUJO COMPLETO -->
+  <div class="section-label delay-2">📋 Flujo completo — paso a paso</div>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;animation:fadeUp 0.5s ease 0.1s both;">Sigue este orden si vas desde cero o si la conexión WiFi no funciona directamente. Haz clic en cada fase para expandirla.</p>
+
+  <!-- FASE 1 -->
+  <div class="phase-card open delay-2" onclick="togglePhase(this)">
+    <div class="phase-header">
+      <span class="phase-badge blue">Fase 1</span>
+      <span class="phase-title">Verificar herramientas</span>
+      <span class="phase-chevron">▼</span>
+    </div>
+    <div class="phase-body">
+      <div class="steps">
+        <div class="step">
+          <div class="step-num blue">1</div>
+          <div class="step-content">
+            <div class="step-title">Confirmar que ADB está disponible</div>
+            <div class="cmd-block">
+              <div class="cmd-text">where adb</div>
+              <button class="copy-btn" onclick="event.stopPropagation();copyCmd(this,'where adb')">📋 Copiar</button>
+            </div>
+            <div class="step-note">Debe mostrar la ruta. Si dice "no se encontró", agrega platform-tools al PATH de Windows.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num blue">2</div>
+          <div class="step-content">
+            <div class="step-title">Confirmar que scrcpy está disponible</div>
+            <div class="cmd-block">
+              <div class="cmd-text">where scrcpy</div>
+              <button class="copy-btn" onclick="event.stopPropagation();copyCmd(this,'where scrcpy')">📋 Copiar</button>
+            </div>
+            <div class="step-note">Si no aparece, agrega la carpeta de scrcpy al PATH.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FASE 2 -->
+  <div class="phase-card open delay-3" onclick="togglePhase(this)">
+    <div class="phase-header">
+      <span class="phase-badge teal">Fase 2</span>
+      <span class="phase-title">Intentar conexión WiFi directa</span>
+      <span class="phase-chevron">▼</span>
+    </div>
+    <div class="phase-body">
+      <div class="phase-desc">Prueba primero sin cable. Si el teléfono ya estaba en modo TCP/IP, esto es suficiente.</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num teal">1</div>
+          <div class="step-content">
+            <div class="step-title">Conectar dispositivo 1 por WiFi</div>
+            <div class="cmd-block">
+              <div class="cmd-text">adb connect 192.168.X.XXX:5555</div>
+              <button class="copy-btn" onclick="event.stopPropagation();copyCmd(this,'adb connect 192.168.X.XXX:5555')">📋 Copiar</button>
+            </div>
+            <div class="step-note">Si responde "connected" o "already connected" → ¡listo! Si dice "refused" → pasa a Fase 3.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num teal">2</div>
+          <div class="step-content">
+            <div class="step-title">Conectar dispositivo 2 por WiFi</div>
+            <div class="cmd-block">
+              <div class="cmd-text">adb connect 192.168.X.YYY:5555</div>
+              <button class="copy-btn" onclick="event.stopPropagation();copyCmd(this,'adb connect 192.168.X.YYY:5555')">📋 Copiar</button>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num teal">3</div>
+          <div class="step-content">
+            <div class="step-title">Verificar que aparecen en la lista</div>
+            <div class="cmd-block">
+              <div class="cmd-text">adb devices</div>
+              <button class="copy-btn" onclick="event.stopPropagation();copyCmd(this,'adb devices')">📋 Copiar</button>
+            </div>
+            <div class="step-note">Deben aparecer las IPs con estado <code>device</code>. Si dice <code>unauthorized</code> u <code>offline</code> → ver sección de errores.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FASE 3 -->
+  <div class="phase-card open delay-4" onclick="togglePhase(this)">
+    <div class="phase-header">
+      <span class="phase-badge amber">Fase 3</span>
+      <span class="phase-title">Activar modo WiFi vía USB (si falló Fase 2)</span>
+      <span class="phase-chevron">▼</span>
+    </div>
+    <div class="phase-body">
+      <div class="phase-desc">Conecta el cable USB, activa modo TCP/IP y luego desconecta el cable.</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num amber">1</div>
+          <div class="step-content">
+            <div class="step-title">Conectar el teléfono por USB y verificar que aparece</div>
+            <div class="cmd-block">
+              <div class="cmd-text">adb devices</div>
+              <button class="copy-btn" onclick="event.stopPropagation();copyCmd(this,'adb devices')">📋 Copiar</button>
+            </div>
+            <div class="step-note">El serial no debe tener ":" — eso indica que es USB, no WiFi.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num amber">2</div>
+          <div class="step-content">
+            <div class="step-title">Ver que la IP del teléfono coincide</div>
+            <div class="cmd-block">
+              <div class="cmd-text">adb shell ip addr show wlan0</div>
+              <button class="copy-btn" onclick="event.stopPropagation();copyCmd(this,'adb shell ip addr show wlan0')">📋 Copiar</button>
+            </div>
+            <div class="step-note">Busca una línea con "inet" — ahí está la IP del teléfono en la red WiFi.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num amber">3</div>
+          <div class="step-content">
+            <div class="step-title">Activar modo TCP/IP en el puerto 5555</div>
+            <div class="cmd-block">
+              <div class="cmd-text">adb tcpip 5555</div>
+              <button class="copy-btn" onclick="event.stopPropagation();copyCmd(this,'adb tcpip 5555')">📋 Copiar</button>
+            </div>
+            <div class="step-note">Reinicia el demonio ADB del teléfono en modo red. Espera 2–3 segundos.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num amber">4</div>
+          <div class="step-content">
+            <div class="step-title">Desconectar el USB y conectar por WiFi</div>
+            <div class="cmd-block">
+              <div class="cmd-text">adb connect 192.168.X.XXX:5555</div>
+              <button class="copy-btn" onclick="event.stopPropagation();copyCmd(this,'adb connect 192.168.X.XXX:5555')">📋 Copiar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FASE 4 -->
+  <div class="phase-card open delay-5" onclick="togglePhase(this)">
+    <div class="phase-header">
+      <span class="phase-badge purple">Fase 4</span>
+      <span class="phase-title">Lanzar scrcpy</span>
+      <span class="phase-chevron">▼</span>
+    </div>
+    <div class="phase-body">
+      <div class="steps">
+        <div class="step">
+          <div class="step-num purple">1</div>
+          <div class="step-content">
+            <div class="step-title">Abrir pantalla del dispositivo 1</div>
+            <div class="cmd-block">
+              <div class="cmd-text">scrcpy -s 192.168.X.XXX:5555 --window-title "Dispositivo 1" --turn-screen-off</div>
+              <button class="copy-btn" onclick="event.stopPropagation();copyCmd(this,'scrcpy -s 192.168.X.XXX:5555 --window-title \"Dispositivo 1\" --turn-screen-off')">📋 Copiar</button>
+            </div>
+            <div class="step-note"><code>--turn-screen-off</code> apaga la pantalla física del teléfono mientras controlas desde la PC.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num purple">2</div>
+          <div class="step-content">
+            <div class="step-title">Abrir pantalla del dispositivo 2 (en otra ventana)</div>
+            <div class="cmd-block">
+              <div class="cmd-text">scrcpy -s 192.168.X.YYY:5555 --window-title "Dispositivo 2" --turn-screen-off</div>
+              <button class="copy-btn" onclick="event.stopPropagation();copyCmd(this,'scrcpy -s 192.168.X.YYY:5555 --window-title \"Dispositivo 2\" --turn-screen-off')">📋 Copiar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="success-box">✅ Cada scrcpy corre independiente — cerrar uno no afecta al otro.</div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ERRORES -->
+  <div class="section-label">🔧 Resolución de errores comunes</div>
+
+  <div class="error-card delay-1">
+    <div class="error-title">Estado: <span class="error-badge">unauthorized</span></div>
+    <div class="error-desc">El teléfono no ha autorizado la depuración. En el teléfono: <strong>Ajustes → Opciones de desarrollador → desactiva y reactiva "Depuración USB"</strong> → acepta el popup en pantalla.</div>
+  </div>
+
+  <div class="error-card delay-2">
+    <div class="error-title">Estado: <span class="error-badge">offline</span></div>
+    <div class="error-desc">Desconecta y reconecta el USB. Si persiste, reinicia el servidor ADB:</div>
+    <div class="cmd-block" style="margin-bottom:8px;">
+      <div class="cmd-text">adb kill-server</div>
+      <button class="copy-btn" onclick="copyCmd(this,'adb kill-server')">📋 Copiar</button>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-text">adb start-server</div>
+      <button class="copy-btn" onclick="copyCmd(this,'adb start-server')">📋 Copiar</button>
+    </div>
+  </div>
+
+  <div class="error-card delay-3">
+    <div class="error-title">scrcpy cierra inmediatamente — "Connection refused"</div>
+    <div class="warning-box">⚠️ El servidor ADB del teléfono no está en modo TCP. Vuelve a la Fase 3 y ejecuta <code style="font-family:var(--mono);font-size:11px;background:rgba(0,0,0,0.3);padding:1px 5px;border-radius:4px;">adb tcpip 5555</code> con el USB conectado, espera unos segundos y reintenta.</div>
+  </div>
+
+  <div class="error-card delay-4">
+    <div class="error-title">La IP cambió / no puedo conectar</div>
+    <div class="cmd-block">
+      <div class="cmd-text">adb shell ip addr show wlan0</div>
+      <button class="copy-btn" onclick="copyCmd(this,'adb shell ip addr show wlan0')">📋 Copiar</button>
+    </div>
+    <div class="step-note" style="margin-top:8px;">Busca la línea <code>inet X.X.X.X</code> — esa es la IP actual. Úsala en el comando connect.</div>
+  </div>
+
+</div>
+
+<script>
+function togglePhase(card) {
+  card.classList.toggle('open');
+}
+function copyCmd(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.innerHTML;
+    btn.classList.add('copied');
+    btn.innerHTML = '✅ Copiado';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = orig;
+    }, 1800);
+  });
+}
+</script>
+</body>
+</html>
